@@ -1,0 +1,6 @@
+# 配置文件（可选）
+# 如果不填写，默认使用内置的百度OCR密钥
+
+# 百度 OCR API 密钥（如需换成自己的）
+BAIDU_OCR_API_KEY = YUD5AaCg71OwpAO1hT9JexqF
+BAIDU_OCR_SECRET_KEY = bhklJgz0iwRMd23A2hszWMO1zslTP0DN
