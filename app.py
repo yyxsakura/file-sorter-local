@@ -19,9 +19,24 @@ from flask import (
 # ──────────────────────────────────────────────
 # 配置
 # ──────────────────────────────────────────────
-BASE_DIR   = Path(__file__).parent
-# 文件保存在脚本同目录下的 "归档文件" 文件夹
-UPLOAD_DIR = BASE_DIR / "归档文件"
+# 文件保存到 D:\文件归档（可手动修改此路径）
+# 如果 D 盘不存在，则保存到脚本同级目录
+import sys
+if getattr(sys, 'frozen', False):
+    # .exe 运行模式
+    BASE_DIR = Path(sys.executable).parent
+else:
+    BASE_DIR = Path(__file__).parent
+
+ARCHIVE_DRIVE  = "D:\\"
+ARCHIVE_FOLDER  = "文件归档"
+ARCHIVE_PATH    = Path(ARCHIVE_DRIVE) / ARCHIVE_FOLDER
+
+# 如果 D 盘不存在，则使用脚本同级目录
+if not Path(ARCHIVE_DRIVE).exists():
+    ARCHIVE_PATH = BASE_DIR / ARCHIVE_FOLDER
+
+UPLOAD_DIR = ARCHIVE_PATH
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 ALLOWED_EXT = {'.jpg', '.jpeg', '.png', '.gif', '.bmp',
@@ -36,8 +51,12 @@ app.config['MAX_CONTENT_LENGTH'] = MAX_CONTENT
 # 百度 OCR（从 config.txt 或环境变量读取）
 # ──────────────────────────────────────────────
 def load_config():
+    # .exe 模式下从 exe 同级目录读，开发模式下从脚本同级目录读
+    if getattr(sys, 'frozen', False):
+        cfg_file = Path(sys.executable).parent / "config.txt"
+    else:
+        cfg_file = BASE_DIR / "config.txt"
     cfg = {}
-    cfg_file = BASE_DIR / "config.txt"
     if cfg_file.exists():
         for line in cfg_file.read_text(encoding='utf-8').splitlines():
             line = line.strip()
